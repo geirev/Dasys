@@ -120,15 +120,17 @@ program main
    print '(a,i0)','Total number of measurments is          nrobs= ',nrobs
    print *
 
-   !call simulate_forcing(ndim,nwin,nrens)
+
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-! Defining the uncertain parameters of the reference case
+! Computing atmospheric input forcing
+   call reference_forcing('atm')
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Running reference solution
    print '(a)','Running reference simulation.'
-   call reference_forcing()
+   call reference_forcing('ref')
    call runmodel()
+
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! Printing grid
@@ -156,10 +158,6 @@ program main
       mstep=mstep+1
       call get_observed_measurements(nrobst,mstep,mtime)
    enddo
-
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-   print '(a)','Initializing the ensemble of uncertain parameters.'
-!   call iniens(A,trim(experiment),nrens,ndim)
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
    it=1
@@ -223,12 +221,14 @@ program main
       print '(a)','Run posterior ensemble'
       call runensemble(A,nrens,ndim,it)
 
-      print *,'Diagnoistics it=',it
-      do istep=meas_first,meas_last,meas_dt
-         call loaduvw(u,v,w,nrens,it,istep)
-         call average_uvw(u,v,w,uave,vave,wave,velave,ustd,vstd,wstd,velstd,nrens)
-         call diag(2,istep,it,blanking,uave,vave,wave,velave,ustd,vstd,wstd,velstd)
-      enddo
+      if (it == nmda+1) then
+         print *,'Diagnoistics it=',it
+         do istep=meas_first,meas_last,meas_dt
+            call loaduvw(u,v,w,nrens,it,istep)
+            call average_uvw(u,v,w,uave,vave,wave,velave,ustd,vstd,wstd,velstd,nrens)
+            call diag(2,istep,it,blanking,uave,vave,wave,velave,ustd,vstd,wstd,velstd)
+         enddo
+      endif
 
    enddo
 

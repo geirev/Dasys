@@ -12,6 +12,7 @@ subroutine ensemble_forcing(A,nrens,ndim)
    real, pointer ::  A3(:,:,:)
 
    real, allocatable :: zforce(:,:), ensforce(:,:), endval(:), endder(:)
+   real, allocatable :: atm(:,:),ref(:,:)
    real, allocatable :: ave(:,:), var(:,:), alpha(:)
    integer :: i, j, k, iunit, reclA, ia, ib
    real :: startval, startder
@@ -19,9 +20,14 @@ subroutine ensemble_forcing(A,nrens,ndim)
    character(len=100) :: ensfile
    character(len=4) :: cwin
 
+   character(len=100) :: fname
+   character(len=3)   :: ext
+   real time,beta
+
    allocate(zforce(0:parnrtime,parnr), ensforce(0:parnrtime,parnr), endval(parnr), endder(parnr))
    allocate(ave(parnrtime-1:parnrtime,parnr), var(parnrtime-1:parnrtime,parnr))
    allocate(alpha(0:parnrtime))
+   allocate(atm(0:parnrtime,parnr),ref(0:parnrtime,parnr))
 
    A3(0:parnrtime, 1:parnr, 1:nrens) => A
 
@@ -60,8 +66,29 @@ subroutine ensemble_forcing(A,nrens,ndim)
    endif
 
    do k=0,parnrtime
-      alpha(k)=exp( - pardt*real(k-0)/real(lcorr))
+      alpha(k)=exp( - (pardt*real(k-0)/real(lcorr))**2)
+      print *,'alpha: ',k,alpha(k)
    enddo
+
+! Reading the reference forcing in ref and imposed forcing perturbation in atm
+   ext='ref'
+   fname = trim(experiment)//'/uvel_time.'//trim(ext)
+   open(10,file=trim(fname))
+      do i = 0,parnrtime
+         read(10,'(100f13.5)') time, ref(i,1:parnr)
+      end do
+   close(10)
+
+   ext='atm'
+   fname = trim(experiment)//'/uvel_time.'//trim(ext)
+   open(10,file=trim(fname))
+      do i = 0,parnrtime
+         read(10,'(100f13.5)') time, atm(i,1:parnr)
+      end do
+   close(10)
+
+   beta=0.25
+   atm=beta*ref+ sqrt(1.0-beta**2)*atm
 
    do j=1,nrens
       do i = 1,parnr
@@ -76,11 +103,10 @@ subroutine ensemble_forcing(A,nrens,ndim)
          call smooth_random_series(zforce(0,i), parnrtime+1, real(pardt), real(lcorr),  startval, startder, endval(i), endder(i))
 
          if (iwin==1) then
-             ensforce(:,i) = params(i)%mean + params(i)%stdev * zforce(:,i)
+             ensforce(:,i) = atm(:,i) + params(i)%stdev * zforce(:,i)
          else
-!            ensforce(:,i) = ave(parnrtime,i) +  params(i)%stdev * zforce(:,i)
             do k=0,parnrtime
-               ensforce(k,i) = (1.0 - alpha(k)) * params(i)%mean + alpha(k) * (ave(parnrtime,i) +  params(i)%stdev * zforce(k,i))
+               ensforce(k,i) = (1.0 - alpha(k)) * atm(k,i)       + alpha(k) * ave(parnrtime,i) + params(i)%stdev * zforce(k,i)
             enddo
          endif
       enddo
@@ -100,6 +126,7 @@ subroutine ensemble_forcing(A,nrens,ndim)
 
    deallocate(zforce, ensforce, endval, endder)
    deallocate(ave,var, alpha)
+   deallocate(atm,ref)
 
 end subroutine
 end module

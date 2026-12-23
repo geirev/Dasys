@@ -4,6 +4,7 @@ subroutine assimilation(ndim,nrens,nrobs,A,D,E,Y,S,mode)
    use m_average
    use m_standarddev
    use m_correlation
+   use m_analysis
    implicit none
    integer,  intent(in)    :: ndim
    integer,  intent(in)    :: nrens

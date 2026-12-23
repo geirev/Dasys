@@ -2,7 +2,7 @@ module m_runmodel
 contains
 subroutine runmodel()
    use mod_dimensions
-   use m_readinfile, only : experiment,runcommand,iwin
+   use m_readinfile, only : experiment,runcommand
    !use m_parameters, only : parnrtime
    use m_read_uvw
    use m_input_files_def, only : measurment_locations_file
@@ -11,7 +11,6 @@ subroutine runmodel()
    character(len=4) ciens
    logical exd
    character(len=100) directory
-   character(len=100) fname
    character(len=512) :: cmd
 
 ! setting up and running the model
@@ -32,16 +31,5 @@ subroutine runmodel()
    call system('rm -f '//trim(directory)//'/uvw0?????.uf')
    call system('cd '//trim(directory)//'; '//trim(runcommand))
 
-   fname=trim(experiment)//'/tecstate_0.dat'
-   if (iwin == 1) then
-      open(10,file=trim(fname))
-         write(10,'(a)')'TITLE = "State variables"'
-         write(10,'(a)')'VARIABLES = "time", "vel", "dir"'
-         !write(10,'(a,i0,a)')'ZONE T="Reference", I=',parnrtime,', DATAPACKING=POINT'
-         write(10,'(a)')'ZONE T="Reference", I=XXX, DATAPACKING=POINT'
-      close(10)
-   endif
-   write(cmd,'(a,a)')'cat '//trim(experiment)//'/uvel_time.ref >> ',trim(fname)
-   call system(trim(cmd))
 end subroutine
 end module

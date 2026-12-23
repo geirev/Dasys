@@ -3,7 +3,6 @@ contains
 subroutine loaduvw(u,v,w,nrens,it,istep)
    use mod_dimensions
    use m_readinfile, only : experiment
-   use m_params
    use m_read_uvw
    implicit none
    integer, intent(in)  :: nrens

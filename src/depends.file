@@ -26,6 +26,7 @@ main.o:      m_simulate_forcing.o
 main.o:      m_tecens.o
 m_ansi_colors.o:      makefile
 m_assimilation.o:      makefile
+m_assimilation.o:      m_analysis.o
 m_assimilation.o:      m_average.o
 m_assimilation.o:      m_correlation.o
 m_assimilation.o:      m_standarddev.o
@@ -63,7 +64,6 @@ m_iniens.o:      m_resetensemble.o
 m_input_files_def.o:      makefile
 m_loaduvw.o:      makefile
 m_loaduvw.o:      mod_dimensions.o
-m_loaduvw.o:      m_params.o
 m_loaduvw.o:      m_readinfile.o
 m_loaduvw.o:      m_read_uvw.o
 m_mkinfile.o:      makefile
@@ -92,7 +92,6 @@ m_ref_uvw.o:      mod_dimensions.o
 m_ref_uvw.o:      m_readinfile.o
 m_ref_uvw.o:      m_read_uvw.o
 m_resetensemble.o:      makefile
-m_resetensemble.o:      m_params.o
 m_resetensemble.o:      m_readinfile.o
 m_runensemble.o:      makefile
 m_runensemble.o:      m_input_files_def.o
